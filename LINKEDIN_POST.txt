@@ -1,0 +1,7 @@
+Round 8 of "Fight against Float" is live! (Unrolled Red-Black Sweeps, 0 drift, Lean 4 0 sorry)
+
+1D (2M steps): 15.79 ms (1.00x vs R7 | 447.1x vs Float64 | Drift: 0)
+2D (100k steps): 12.18 ms (1.00x vs R7 | 772.6x vs Float64 | Drift: 0)
+
+Built together with Gemini as my AI engineering and Lean 4 formalization partner. Repo link in first comment!
+#AI #Python #Benchmarking #PerformanceEngineering #Lean4
