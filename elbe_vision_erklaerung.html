@@ -1,0 +1,23 @@
+<script>
+function show(id,el){document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById(id).classList.add('active');}
+let lV=10,rV=0,rem=0;
+function step1(n){for(let i=0;i<n;i++){let t=rem+3,m=Math.trunc(t/10);rem=t-m*10;lV-=m;rV+=m;}d1();}
+function d1(){document.getElementById('s1').textContent=`Links: ${lV} | Rechts: ${rV} | Rest: ${rem}/10 | Fehler: 0`;
+const c=document.getElementById('c1'),x=c.getContext('2d');x.clearRect(0,0,900,260);
+x.fillStyle='rgba(56,189,248,.35)';x.fillRect(80,240-lV*18,200,lV*18);x.fillRect(620,240-rV*18,200,rV*18);
+x.fillStyle='rgba(251,191,36,.45)';x.fillRect(400,240-rem*14,100,rem*14);
+x.strokeStyle='#64748b';x.strokeRect(80,60,200,180);x.strokeRect(620,60,200,180);x.strokeStyle='#fbbf24';x.strokeRect(400,100,100,140);}
+function d2(){const e=parseFloat(document.getElementById('r2').value);document.getElementById('l2').textContent=e.toFixed(1)+' m';
+const c=document.getElementById('c2'),x=c.getContext('2d'),yO=z=>230-((z+4)/7.5)*190;x.clearRect(0,0,900,260);
+x.fillStyle='rgba(56,189,248,.3)';x.fillRect(40,yO(e),820,230-yO(e));
+x.strokeStyle='#4ade80';x.setLineDash([5,4]);x.beginPath();x.moveTo(40,yO(1.75));x.lineTo(860,yO(1.75));x.stroke();x.setLineDash([]);
+x.strokeStyle='#d97706';x.lineWidth=3;x.beginPath();x.moveTo(40,yO(3.2));x.lineTo(80,yO(1.75));x.lineTo(310,yO(1.75));x.lineTo(350,yO(-3.5));x.lineTo(550,yO(-3.5));x.lineTo(590,yO(1.75));x.lineTo(820,yO(1.75));x.lineTo(860,yO(3.2));x.stroke();}
+let sp=true,p3=0;function d3(){p3+=0.04;const c=document.getElementById('c3'),x=c.getContext('2d'),a=sp?75:35;x.clearRect(0,0,900,260);
+x.strokeStyle='#4ade80';x.setLineDash([5,4]);x.beginPath();x.moveTo(40,105);x.lineTo(860,105);x.stroke();x.setLineDash([]);
+x.strokeStyle='#38bdf8';x.lineWidth=3;x.beginPath();for(let px=40;px<=860;px+=8){const y=165-a*Math.sin(p3-(px-40)*0.009);px===40?x.moveTo(px,y):x.lineTo(px,y);}x.stroke();}
+let fl=true;function d4(){const c=document.getElementById('c4'),x=c.getContext('2d'),yN=fl?145:95,yS=fl?95:145;x.clearRect(0,0,900,260);
+x.fillStyle='rgba(56,189,248,.32)';x.beginPath();x.moveTo(80,yN);x.lineTo(820,yS);x.lineTo(820,230);x.lineTo(80,230);x.closePath();x.fill();
+x.strokeStyle='#38bdf8';x.lineWidth=3;x.beginPath();x.moveTo(80,yN);x.lineTo(820,yS);x.stroke();
+x.fillStyle='#fbbf24';x.font='bold 14px system-ui';x.fillText(fl?'Flut -> Coriolis drueckt Wasser nach rechts ans Suedufer (Niedersachsen)':'Ebbe -> Coriolis drueckt Wasser nach rechts ans Nordufer (Schleswig-Holstein)',140,40);}
+d1();d2();d4();setInterval(d3,40);
+</script></body></html>
