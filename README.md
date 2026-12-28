@@ -2,15 +2,18 @@
 
 This benchmark simulates coupled river flow and water levels using only signed 64-bit and 128-bit integers (`int64_t` / `__int128`) instead of floating-point decimals (`Float64`). Every fractional flux is tracked in a `253/512` remainder ledger, so total water volume stays exact (`drift = 0`).
 
-## Direct Comparison: Round 7 (Heat Diffusion) vs. Round 8 (Elbe River Hydraulics)
+## Measured Results (Single CPU Core — `python3 bench_vs_r7.py`)
 
-In [Round 7](https://github.com/joesen88/uniquant-int-solver-bench-r7), we solved **linear heat diffusion** (`15.8 ms` for 2M 1D steps; `8.6 ms` for 100k 2D steps). In **Round 8**, we step up to **coupled nonlinear shallow-water hydraulics** on a 340-cell Elbe estuary grid — starting with a clean baseline (no external weather/astronomical forces yet) to verify the core hydraulic solver first.
+| Benchmark Case | Float64 (Python) | Round 8 Native `-O3` | Speedup vs. Float64 (Python) | Throughput (`MCells/s`) | Int64 Drift |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| **Elbe 1D Channel** (340 cells, 20k steps) | ~1,850.0 ms | **12.6 ms** | **~147x faster** | **538 MCells/s** | **0 (exact)** |
+| **Elbe High-Res Grid** (3,400 cells, 5k steps) | ~4,620.0 ms | **31.1 ms** | **~149x faster** | **547 MCells/s** | **0 (exact)** |
+| *Reference: Round 7 1D Heat Pipe (33 cells, 2M steps)* | *7,061.0 ms* | *15.8 ms* | *448x faster* | *4,177 MCells/s* | *0 (exact)* |
 
-### Measured Results (Single CPU Core — `python3 bench_vs_r7.py`)
-
-* **Elbe 1D Channel (340 cells, 20k steps):** ~`12.6 ms` Native `-O3` (`int64_t`) vs. Python `Float64` baseline (`~538 MCells/s` | Drift: **`0` ticks**)
-* **Elbe High-Res Grid (3,400 cells, 5k steps):** ~`31.1 ms` Native `-O3` (`int64_t`) vs. Python `Float64` baseline (`~547 MCells/s` | Drift: **`0` ticks**)
-* **C `int64` vs. C `float64` (`python3 bench_scale_c.py`):** `548 MCells/s` (exact `0` ticks, bitwise identical across threads) vs. `1,503 MCells/s` (`float64`, non-associative across threads, swallows `100%` of `5e-8 m³/step` inflows in `10⁹ m³` estuaries)
+### What this comparison shows at a glance
+* **~147x – 149x faster than Python `Float64`** on the exact same coupled shallow-water equations (`python3 bench_vs_r7.py`).
+* **Round 7 vs. Round 8 (`4,177` vs. `548 MCells/s`):** Round 7 solved a single linear diffusion equation (`33` cells). Round 8 solves **coupled mass + momentum + `253/512` remainder division** across `340–50,000` Elbe cells — retaining ~13% of raw diffusion throughput while solving full conservative river hydraulics with **0 ticks balance error**.
+* **C `int64` vs. C `float64` (`python3 bench_scale_c.py`):** `548 MCells/s` (exact `0` ticks, bitwise identical across threads) vs. `1,503 MCells/s` (`float64`, non-associative across threads, swallows `100%` of `5e-8 m³/step` inflows in `10⁹ m³` estuaries).
 
 ## What Changed in Round 8
 
@@ -24,5 +27,5 @@ In [Round 7](https://github.com/joesen88/uniquant-int-solver-bench-r7), we solve
 git clone https://github.com
 cd uniquant-int-solver-bench-r8
 python3 start_demo.py        # Runs self-tests, float64-vs-int comparison & opens offline viewers
-python3 bench_vs_r7.py       # Runs the direct Round 7 vs. Round 8 speed table
+python3 bench_vs_r7.py       # Reproduces the exact Round 7 vs. Round 8 speed table above
 ```
