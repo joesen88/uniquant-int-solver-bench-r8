@@ -1,34 +1,28 @@
 # UNIQUANT Integer Solver Benchmark — Round 8 (Elbe S1 Hydraulics)
 
-**Zero floating-point mass drift (`0` ticks balance error) across 325,120 real Elbe tidal steps.**
+**Zero floating-point mass drift (`0` ticks balance error) across 325,120 real Elbe tidal steps — starting with a clean, verifiable baseline before adding real-world external forces.**
 
-This repository contains the standalone, zero-dependency reproduction kit and interactive offline HTML5 viewers for **Round 8 of the Fight Against Float**.
-
-## What is inside?
-
-1. **`elbe_bench_r8.py`** — Reproducible Python 3.10+ benchmark comparing exact integer ledger arithmetic (`253/512` rational face transfers with signed remainder registers `|r| < 512` and piecewise DGM foreland storage above `+1.75 m NHN`) against a standard trapezoidal channel and IEEE-754 `float32`. Includes verified SHA-256 golden vectors from the 14-case `S1-Integer-V5` production run (`325,120` steps in `9.08 s` on 2 CPU threads).
-2. **`elbe_pegel_viewer.py`** — One-command generator for a self-contained offline HTML5 tidal gauge & flow viewer across 340 cells (`16` sea reach + `308` core cells from Osteriff to Kollmar + `16` inland reach), including a toggleable **Coriolis lateral tilt preview**.
-3. **`elbe_vision_erklaerung.html`** — Zero-install visual explainer (double-click in any browser) covering the integer remainder ledger, the `+1.75 m` Elbe foreland threshold, lunar spring/neap contrast, and Coriolis deflection.
-
-## Quick Start (No External Dependencies Required)
+## 1-Command Quick Start (Zero External Dependencies)
 
 ```bash
-# 1. Run contract self-tests & verify V5 production golden vectors
-python3 elbe_bench_r8.py --phase 1
-
-# 2. Run the 340-cell Round 8 benchmark and open the interactive viewer
-python3 elbe_bench_r8.py --round 8 --open
-
-# 3. Generate and open the dynamic 6-station Elbe gauge viewer
-python3 elbe_pegel_viewer.py
+# Run contract self-tests, fair float64-vs-int comparison, and open both offline HTML5 viewers:
+python3 start_demo.py
 ```
 
-## Verified Production Benchmark Summary (`S1-Integer-V5`)
+## Why Round 8 Is a Deliberate "Clean Baseline"
 
-| Metric | Verified Value |
-| :--- | :--- |
-| **Grid Resolution** | 340 cells (`16` sea + `308` Osteriff–Kollmar core + `16` inland) |
-| **Total Steps Executed** | `325,120` steps across 14 real tidal cases (`min_01`–`p98_04`, `random_01`–`random_06`) |
-| **CPU Wall-Clock Time** | `9.085 s` total on 2 CPU threads (`35,265.4 steps/sec`, `~28.4 µs/step`) |
-| **Volume Balance Error** | `0` ticks (`volume_conservation_exact: true` in all 14 runs) |
-| **Linear Solver Passes** | `1` pass per step (`max certificate ratio: 0.1489 – 0.2908`) |
+Throwing every physical force into a solver on day one makes it impossible to separate numerical rounding drift from model physics. In **Round 8**, we intentionally leave complex external forcings out to verify the exact integer core first:
+
+* **Round 8 (Now — Clean Baseline):** 340-cell Elbe grid, `253/512` rational face-remainder ledger (`|r| < 512`), piecewise DGM foreland threshold (`+1.75 m NHN`), fair `float64` vs. `int64` comparison, compiled C kernel (`~548 MCells/s`), and Lean 4 conservation proof.
+* **Round 9 (Tides & Tidal Flats):** Real North Sea tidal ranges, storm surges, and wetting/drying tidal flats (*Watt*).
+* **Round 10 (Runoff & Section Balances):** Variable inland river discharge (*Oberwasser*) and rainfall/drainage inflows across 5 Elbe sections.
+* **Round 11+ (Moon & Coriolis):** Lunar spring/neap gravitational forcing and lateral Coriolis deflection (north Schleswig-Holstein vs. south Lower Saxony bank tilt).
+
+## Repository Contents
+
+* **`start_demo.py`** — One-command runner executing self-tests, the `float64` vs. `int` benchmark, and opening both offline HTML5 viewers.
+* **`elbe_bench_r8.py` & `elbe_bench_r8.html`** — 340-cell Round 8 benchmark and interactive longitudinal/time-series viewer.
+* **`elbe_vision_erklaerung.html`** — Interactive 4-step visual explainer (Integer Remainder Ledger, `+1.75 m` Foreland, Moon Phases, Coriolis Tilt).
+* **`bench_fp64_vs_int.py`** — Fair 3-regime comparison against conservative `float64` (standard tide, `10^9 m^3` mantissa swamping, and parallel reduction associativity).
+* **`bench_core.c` & `bench_scale_c.py`** — Compiled C `int64`/`__int128` vs. `double` throughput benchmark scaling from `340` to `50,000` cells (`~548 MCells/s`, `0` ticks error).
+* **`ConservationProof.lean`** — Formal Lean 4 proof of exact discrete volume conservation.
