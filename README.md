@@ -1,5 +1,10 @@
 # Integer-Exact Shallow-Water Solver Benchmark — Round 8 (v0.8)
 
+> **Live Interactive Browser Demo (no install required):**  
+> **[Open Elbe River Wave & Drift Viewer Online](https://github.io)**  
+> *(Or open `index.html` / `demo/Round8.html` directly by double-clicking after cloning.)*
+
+
 This benchmark simulates coupled river flow and water levels using only signed 64-bit and 128-bit integers (`int64_t` / `__int128`) instead of floating-point decimals (`Float64`). Every fractional flux is tracked in a `253/512` remainder ledger, so total water volume stays exact (`drift = 0`).
 
 ## Measured Results (Single CPU Core — `python3 bench_vs_r7.py`)
